@@ -20,7 +20,7 @@ import uuid
 from fastapi import HTTPException, UploadFile
 
 from core.supabase import supabase
-from rag.embedder import embed_resume
+from rag.embedder import embed_resume, extract_text
 
 
 BUCKET_NAME = "resumes"
@@ -67,6 +67,15 @@ def upload_resume(
             )
 
         # -----------------------------
+        # Extract raw resume text
+        # -----------------------------
+        extracted_text = ""
+        try:
+            extracted_text = extract_text(file_bytes)
+        except Exception:
+            pass
+
+        # -----------------------------
         # Generate unique filename
         # -----------------------------
         unique_name = (
@@ -101,19 +110,35 @@ def upload_resume(
         # -----------------------------
         # Save metadata
         # -----------------------------
-        response = (
-            supabase.table("resumes")
-            .insert(
-                {
-                    "user_id": user_id,
-                    "file_name": unique_name,
-                    "resume_type": resume_type,
-                    "storage_path": storage_path,
-                    "is_embedded": False,
-                }
+        try:
+            response = (
+                supabase.table("resumes")
+                .insert(
+                    {
+                        "user_id": user_id,
+                        "file_name": unique_name,
+                        "resume_type": resume_type,
+                        "storage_path": storage_path,
+                        "is_embedded": False,
+                        "extracted_text": extracted_text,
+                    }
+                )
+                .execute()
             )
-            .execute()
-        )
+        except Exception:
+            response = (
+                supabase.table("resumes")
+                .insert(
+                    {
+                        "user_id": user_id,
+                        "file_name": unique_name,
+                        "resume_type": resume_type,
+                        "storage_path": storage_path,
+                        "is_embedded": False,
+                    }
+                )
+                .execute()
+            )
 
         if not response.data:
             raise HTTPException(

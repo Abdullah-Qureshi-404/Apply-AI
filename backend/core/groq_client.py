@@ -39,3 +39,4 @@ groq_client = create_groq_client()
 
 # Model used throughout ApplyAI
 GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_VISION_MODEL = "qwen/qwen3.6-27b"

@@ -12,7 +12,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from routes import resume
 from routes import job
 from routes import generate
-# from routes import email
+from routes import profile
+from routes import email
 
 
 app = FastAPI(
@@ -63,11 +64,18 @@ app.include_router(
 )
 
 
-# app.include_router(
-#     email.router,
-#     prefix="/email",
-#     tags=["Email"]
-# )
+app.include_router(
+    profile.router,
+    prefix="/profile",
+    tags=["Profile"]
+)
+
+
+app.include_router(
+    email.router,
+    prefix="/email",
+    tags=["Email"]
+)
 
 
 
